@@ -202,6 +202,113 @@
       powerups: [
         { id: 'pu-2-e1', kind: 'energy', x: 520, y: 360, radius: 14, amount: 22, respawnTime: 15 }
       ]
+    },
+    {
+      id: 3,
+      name: 'Crosswind Turbulence',
+      difficulty: 'Medium-Hard',
+      shortDesc: 'Counter strong mountain crosswinds, dynamic gusts, cable sway, and moving hazards.',
+      timeLimit: 85,
+      startEnergy: 95,
+      maxEnergy: 100,
+      energyDrainMultiplier: 1.25,
+      maxCollisions: 13,
+      maxLostIons: 16,
+      gravityRotates: true,
+      actionsPerGravityShift: 5,
+      initialGravityStep: 0,
+      gravityStrength: 36,
+      wind: { x: -18, y: 16 },
+      gust: { x: 42, y: 36, freq: 0.65 },
+      cableSwayAmplitude: 13,
+      cableSwayFrequency: 1.55,
+      quadrupole: {
+        startX: 460,
+        startY: 360,
+        initialPolarity: 1,
+        initialFieldActive: true,
+        fieldRadius: 190,
+        fieldStrength: 625
+      },
+      emitters: [
+        {
+          id: 'em-3a',
+          x: 110,
+          y: 230,
+          vx: 165,
+          vy: 15,
+          charge: 1,
+          spawnInterval: 0.54,
+          tubeIndex: 0,
+          maxSpeed: 255
+        },
+        {
+          id: 'em-3b',
+          x: 110,
+          y: 495,
+          vx: 165,
+          vy: -15,
+          charge: -1,
+          spawnInterval: 0.6,
+          tubeIndex: 1,
+          maxSpeed: 250
+        }
+      ],
+      tubes: [
+        {
+          id: 'tube-3a',
+          radius: 47,
+          color: '#00f0ff',
+          points: [
+            { x: 110, y: 230 },
+            { x: 330, y: 315 },
+            { x: 565, y: 175 },
+            { x: 825, y: 300 },
+            { x: 1125, y: 195 }
+          ]
+        },
+        {
+          id: 'tube-3b',
+          radius: 47,
+          color: '#c084fc',
+          points: [
+            { x: 110, y: 495 },
+            { x: 340, y: 410 },
+            { x: 585, y: 545 },
+            { x: 845, y: 420 },
+            { x: 1125, y: 520 }
+          ]
+        }
+      ],
+      targets: [
+        {
+          id: 'target-3a',
+          label: 'PRIMARY +',
+          x: 1125,
+          y: 195,
+          radius: 31,
+          required: 11,
+          requiredCharge: 1
+        },
+        {
+          id: 'target-3b',
+          label: 'SECONDARY −',
+          x: 1125,
+          y: 520,
+          radius: 31,
+          required: 11,
+          requiredCharge: -1
+        }
+      ],
+      obstacles: [
+        { id: 'obs-3-1', type: 'circle', x: 455, y: 360, radius: 28, moveAxis: 'y', moveRange: 85, moveSpeed: 1.5 },
+        { id: 'obs-3-2', type: 'circle', x: 710, y: 245, radius: 24, moveAxis: 'y', moveRange: 65, moveSpeed: 1.9, phase: 1.2 },
+        { id: 'obs-3-3', type: 'circle', x: 960, y: 360, radius: 34 }
+      ],
+      powerups: [
+        { id: 'pu-3-e1', kind: 'energy', x: 575, y: 360, radius: 14, amount: 24, respawnTime: 14 },
+        { id: 'pu-3-e2', kind: 'energy', x: 840, y: 360, radius: 14, amount: 24, respawnTime: 16 }
+      ]
     }
   ];
 
