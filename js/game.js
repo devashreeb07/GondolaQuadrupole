@@ -710,10 +710,19 @@
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(tx - 16, this.height);
-        ctx.lineTo(tx, 95);
+        ctx.lineTo(tx, 72);
         ctx.lineTo(tx + 16, this.height);
         ctx.stroke();
       });
+
+      // Foreground quadrupole sheave suspension cable rail
+      const sheaveRailY = 74 + cable.offsetY * 0.6;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(60, 74);
+      ctx.quadraticCurveTo(640, sheaveRailY + 12, 1220, 74);
+      ctx.stroke();
 
       // Moving gondola cabins
       for (let i = 0; i < this.gondolas.length; i++) {
@@ -953,7 +962,9 @@
       ctx.save();
 
       // Sheave suspension arm up to the foreground cable rail
-      const cableY = 74 + this.physics.getCableState().offsetY * 0.6;
+      const railT = Math.max(0, Math.min(1, (qx - 60) / 1160));
+      const cableSagOffset = this.physics.getCableState().offsetY * 0.6 + 12;
+      const cableY = 74 + 2 * railT * (1 - railT) * cableSagOffset;
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
       ctx.lineWidth = 3;
       ctx.beginPath();
