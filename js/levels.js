@@ -309,6 +309,123 @@
         { id: 'pu-3-e1', kind: 'energy', x: 575, y: 360, radius: 14, amount: 24, respawnTime: 14 },
         { id: 'pu-3-e2', kind: 'energy', x: 840, y: 360, radius: 14, amount: 24, respawnTime: 16 }
       ]
+    },
+    {
+      id: 4,
+      name: 'Gravity Inversion',
+      difficulty: 'Hard',
+      shortDesc: 'Master three simultaneous streams through narrow winding conduits under rapid gravity shifts.',
+      timeLimit: 80,
+      startEnergy: 92,
+      maxEnergy: 100,
+      energyDrainMultiplier: 1.38,
+      maxCollisions: 13,
+      maxLostIons: 16,
+      gravityRotates: true,
+      actionsPerGravityShift: 3,
+      initialGravityStep: 1,
+      gravityStrength: 42,
+      wind: { x: 16, y: -14 },
+      gust: { x: 38, y: 38, freq: 0.72 },
+      cableSwayAmplitude: 14,
+      cableSwayFrequency: 1.7,
+      quadrupole: {
+        startX: 480,
+        startY: 360,
+        initialPolarity: 1,
+        initialFieldActive: true,
+        fieldRadius: 195,
+        fieldStrength: 660
+      },
+      emitters: [
+        {
+          id: 'em-4a',
+          x: 110,
+          y: 175,
+          vx: 175,
+          vy: 0,
+          charge: 1,
+          spawnInterval: 0.65,
+          tubeIndex: 0,
+          maxSpeed: 270
+        },
+        {
+          id: 'em-4b',
+          x: 110,
+          y: 360,
+          vx: 175,
+          vy: 0,
+          charge: -1,
+          spawnInterval: 0.65,
+          tubeIndex: 1,
+          maxSpeed: 270
+        },
+        {
+          id: 'em-4c',
+          x: 110,
+          y: 545,
+          vx: 175,
+          vy: 0,
+          charge: 1,
+          spawnInterval: 0.68,
+          tubeIndex: 2,
+          maxSpeed: 270
+        }
+      ],
+      tubes: [
+        {
+          id: 'tube-4a',
+          radius: 41,
+          color: '#00f0ff',
+          points: [
+            { x: 110, y: 175 },
+            { x: 350, y: 225 },
+            { x: 600, y: 145 },
+            { x: 870, y: 225 },
+            { x: 1130, y: 165 }
+          ]
+        },
+        {
+          id: 'tube-4b',
+          radius: 41,
+          color: '#c084fc',
+          points: [
+            { x: 110, y: 360 },
+            { x: 355, y: 315 },
+            { x: 615, y: 405 },
+            { x: 880, y: 325 },
+            { x: 1130, y: 360 }
+          ]
+        },
+        {
+          id: 'tube-4c',
+          radius: 41,
+          color: '#38bdf8',
+          points: [
+            { x: 110, y: 545 },
+            { x: 350, y: 495 },
+            { x: 605, y: 575 },
+            { x: 875, y: 495 },
+            { x: 1130, y: 555 }
+          ]
+        }
+      ],
+      targets: [
+        { id: 'target-4a', label: 'NORTH +', x: 1130, y: 165, radius: 28, required: 8, requiredCharge: 1 },
+        { id: 'target-4b', label: 'CORE −', x: 1130, y: 360, radius: 28, required: 8, requiredCharge: -1 },
+        { id: 'target-4c', label: 'SOUTH +', x: 1130, y: 555, radius: 28, required: 8, requiredCharge: 1 }
+      ],
+      obstacles: [
+        { id: 'obs-4-1', type: 'circle', x: 475, y: 268, radius: 22, moveAxis: 'y', moveRange: 45, moveSpeed: 1.9 },
+        { id: 'obs-4-2', type: 'circle', x: 475, y: 452, radius: 22, moveAxis: 'y', moveRange: 45, moveSpeed: 1.9, phase: 2.0 },
+        { id: 'obs-4-3', type: 'circle', x: 750, y: 265, radius: 22, moveAxis: 'x', moveRange: 55, moveSpeed: 1.7 },
+        { id: 'obs-4-4', type: 'circle', x: 750, y: 460, radius: 22, moveAxis: 'x', moveRange: 55, moveSpeed: 1.7, phase: 1.4 }
+      ],
+      powerups: [
+        { id: 'pu-4-s1', kind: 'stabilizer', x: 480, y: 360, radius: 15, duration: 5.5, respawnTime: 18 },
+        { id: 'pu-4-e1', kind: 'energy', x: 660, y: 265, radius: 14, amount: 25, respawnTime: 15 },
+        { id: 'pu-4-e2', kind: 'energy', x: 930, y: 440, radius: 14, amount: 25, respawnTime: 15 }
+      ]
     }
   ];
 
