@@ -426,6 +426,133 @@
         { id: 'pu-4-e1', kind: 'energy', x: 660, y: 265, radius: 14, amount: 25, respawnTime: 15 },
         { id: 'pu-4-e2', kind: 'energy', x: 930, y: 440, radius: 14, amount: 25, respawnTime: 15 }
       ]
+    },
+    {
+      id: 5,
+      name: 'The Gondola Core',
+      difficulty: 'Expert',
+      shortDesc: 'Final two-stage challenge: survive severe gales and synchronize both streams into the Central Energy Core.',
+      timeLimit: 95,
+      startEnergy: 85,
+      maxEnergy: 100,
+      energyDrainMultiplier: 1.48,
+      maxCollisions: 12,
+      maxLostIons: 15,
+      gravityRotates: true,
+      actionsPerGravityShift: 3,
+      initialGravityStep: 0,
+      gravityStrength: 46,
+      wind: { x: -24, y: 20 },
+      gust: { x: 52, y: 42, freq: 0.85 },
+      cableSwayAmplitude: 16.5,
+      cableSwayFrequency: 1.85,
+      quadrupole: {
+        startX: 520,
+        startY: 360,
+        initialPolarity: 1,
+        initialFieldActive: true,
+        fieldRadius: 195,
+        fieldStrength: 685
+      },
+      stages: [
+        {
+          stageName: 'Stage 1: Twin Outer Conduits',
+          actionsPerGravityShift: 3,
+          emitters: [
+            { id: 'em-5s1-a', x: 110, y: 195, vx: 180, vy: 10, charge: 1, spawnInterval: 0.56, tubeIndex: 0, maxSpeed: 280 },
+            { id: 'em-5s1-b', x: 110, y: 525, vx: 180, vy: -10, charge: -1, spawnInterval: 0.56, tubeIndex: 1, maxSpeed: 280 }
+          ],
+          tubes: [
+            {
+              id: 'tube-5s1-a',
+              radius: 42,
+              color: '#00f0ff',
+              points: [
+                { x: 110, y: 195 },
+                { x: 345, y: 275 },
+                { x: 590, y: 155 },
+                { x: 865, y: 265 },
+                { x: 1120, y: 195 }
+              ]
+            },
+            {
+              id: 'tube-5s1-b',
+              radius: 42,
+              color: '#c084fc',
+              points: [
+                { x: 110, y: 525 },
+                { x: 345, y: 445 },
+                { x: 590, y: 565 },
+                { x: 865, y: 455 },
+                { x: 1120, y: 525 }
+              ]
+            }
+          ],
+          targets: [
+            { id: 'target-5s1-a', label: 'RELAY NORTH +', x: 1120, y: 195, radius: 29, required: 9, requiredCharge: 1 },
+            { id: 'target-5s1-b', label: 'RELAY SOUTH −', x: 1120, y: 525, radius: 29, required: 9, requiredCharge: -1 }
+          ],
+          obstacles: [
+            { id: 'obs-5s1-1', type: 'circle', x: 470, y: 360, radius: 34 },
+            { id: 'obs-5s1-2', type: 'circle', x: 725, y: 245, radius: 24, moveAxis: 'y', moveRange: 75, moveSpeed: 2.0 },
+            { id: 'obs-5s1-3', type: 'circle', x: 725, y: 475, radius: 24, moveAxis: 'y', moveRange: 75, moveSpeed: 2.0, phase: 2.1 }
+          ],
+          powerups: [
+            { id: 'pu-5s1-s', kind: 'stabilizer', x: 590, y: 360, radius: 15, duration: 5.5, respawnTime: 17 },
+            { id: 'pu-5s1-e', kind: 'energy', x: 940, y: 360, radius: 14, amount: 26, respawnTime: 14 }
+          ]
+        },
+        {
+          stageName: 'Stage 2: Central Energy Core Convergence',
+          actionsPerGravityShift: 2,
+          wind: { x: -28, y: -22 },
+          gust: { x: 56, y: 46, freq: 0.95 },
+          cableSwayAmplitude: 18,
+          emitters: [
+            { id: 'em-5s2-a', x: 110, y: 185, vx: 185, vy: 22, charge: 1, spawnInterval: 0.54, tubeIndex: 0, maxSpeed: 285 },
+            { id: 'em-5s2-b', x: 110, y: 535, vx: 185, vy: -22, charge: -1, spawnInterval: 0.54, tubeIndex: 1, maxSpeed: 285 }
+          ],
+          tubes: [
+            {
+              id: 'tube-5s2-a',
+              radius: 40,
+              color: '#00f0ff',
+              points: [
+                { x: 110, y: 185 },
+                { x: 360, y: 155 },
+                { x: 615, y: 265 },
+                { x: 865, y: 255 },
+                { x: 1095, y: 360 }
+              ]
+            },
+            {
+              id: 'tube-5s2-b',
+              radius: 40,
+              color: '#c084fc',
+              points: [
+                { x: 110, y: 535 },
+                { x: 360, y: 565 },
+                { x: 615, y: 455 },
+                { x: 865, y: 465 },
+                { x: 1095, y: 360 }
+              ]
+            }
+          ],
+          targets: [
+            { id: 'target-5-core', label: 'CENTRAL ENERGY CORE', x: 1095, y: 360, radius: 40, required: 16, requiredCharge: 0 }
+          ],
+          obstacles: [
+            { id: 'obs-5s2-1', type: 'rect', x: 485, y: 325, w: 34, h: 70 },
+            { id: 'obs-5s2-2', type: 'circle', x: 740, y: 360, radius: 28, moveAxis: 'y', moveRange: 105, moveSpeed: 2.2 },
+            { id: 'obs-5s2-3', type: 'circle', x: 925, y: 220, radius: 22, moveAxis: 'x', moveRange: 48, moveSpeed: 1.8 }
+          ],
+          powerups: [
+            { id: 'pu-5s2-s', kind: 'stabilizer', x: 615, y: 360, radius: 15, duration: 5.5, respawnTime: 16 },
+            { id: 'pu-5s2-e1', kind: 'energy', x: 365, y: 360, radius: 14, amount: 28, respawnTime: 13 },
+            { id: 'pu-5s2-e2', kind: 'energy', x: 865, y: 360, radius: 14, amount: 26, respawnTime: 15 }
+          ]
+        }
+      ]
     }
   ];
 
