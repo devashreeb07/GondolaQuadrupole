@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gondola Quadrupole — Alpine Physics Puzzle</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Ambient Animated Canvas Backdrop / Main Gameplay Canvas -->
+    <div id="canvas-stage" class="canvas-stage">
+      <canvas id="game-canvas" width="1280" height="720" aria-label="Gondola Quadrupole Gameplay Canvas"></canvas>
+
+      <!-- ======================== GAMEPLAY HUD OVERLAY ======================== -->
+      <div id="hud-overlay" class="hud-overlay hidden" aria-live="polite">
+        <!-- Top Telemetry Bar -->
+        <header class="hud-top">
+          <div class="hud-cluster hud-level-cluster">
+            <span class="hud-tag">SECTOR</span>
+            <strong id="hud-level-name">L1: Alpine Calibration</strong>
+            <span id="hud-stage-badge" class="hud-pill hidden">STAGE 1/2</span>
+          </div>
+
+          <div class="hud-cluster hud-metrics-cluster">
+            <div class="hud-metric">
+              <span class="hud-label">ENERGY</span>
+              <div class="meter-track" title="Quadrupole Capacitor Energy">
+                <div id="hud-energy-bar" class="meter-fill energy-fill" style="width: 100%"></div>
+              </div>
+              <span id="hud-energy-val" class="hud-value">100%</span>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-label">ALIGNMENT</span>
+              <div class="meter-track" title="Ion Stream Alignment">
+                <div id="hud-alignment-bar" class="meter-fill alignment-fill" style="width: 100%"></div>
+              </div>
+              <span id="hud-alignment-val" class="hud-value">100%</span>
+            </div>
+
+            <div class="hud-metric hud-compact">
+              <span class="hud-label">TARGETS</span>
+              <strong id="hud-targets-val" class="hud-value highlight-cyan">0 / 12</strong>
+            </div>
+
+            <div class="hud-metric hud-compact">
+              <span class="hud-label">INTEGRITY</span>
+              <strong id="hud-integrity-val" class="hud-value">100%</strong>
+            </div>
+
+            <div class="hud-metric hud-compact">
+              <span class="hud-label">TIME</span>
+              <strong id="hud-timer-val" class="hud-value">01:30</strong>
+            </div>
+
+            <div class="hud-metric hud-compact">
+              <span class="hud-label">SCORE</span>
+              <strong id="hud-score-val" class="hud-value highlight-ice">0</strong>
+            </div>
+          </div>
+
+          <div class="hud-cluster hud-sys-cluster">
+            <button id="btn-hud-sound" class="btn-icon" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+            <button id="btn-hud-restart" class="btn-icon" type="button" title="Restart Level (R)" aria-label="Restart Level">↻</button>
+            <button id="btn-hud-pause" class="btn-icon" type="button" title="Pause Game (P / Esc)" aria-label="Pause Game">⏸</button>
+          </div>
+        </header>
+
+        <!-- Contextual Tutorial Banner (Level 1) & Alert Banner -->
+        <div id="hud-tutorial-banner" class="hud-tutorial-banner hidden">
+          <div class="tutorial-badge">CALIBRATION GUIDE</div>
+          <p id="hud-tutorial-text">Move the Quadrupole Sheave with WASD / Arrow Keys or Drag to intercept the drifting ions.</p>
+          <button id="btn-tutorial-dismiss" class="btn-mini" type="button">Got it</button>
+        </div>
+
+        <div id="hud-alert-banner" class="hud-alert-banner hidden">
+          <span id="hud-alert-text">GRAVITY SHIFTED 90° CLOCKWISE!</span>
+        </div>
+
+        <!-- Bottom Control & Telemetry Dock -->
+        <footer class="hud-bottom">
+          <div class="hud-telemetry-pills">
+            <div class="telemetry-card">
+              <span class="hud-label">POLARITY</span>
+              <button id="btn-hud-polarity" class="btn-hud-action polarity-cyan" type="button" title="Switch Polarity (Space)">
+                <span class="dot"></span>
+                <span id="hud-polarity-text">+ FOCUS (N-S-N-S)</span>
+              </button>
+            </div>
+
+            <div class="telemetry-card">
+              <span class="hud-label">FIELD</span>
+              <button id="btn-hud-field" class="btn-hud-action field-on" type="button" title="Toggle Magnetic Field (F / Right-Click)">
+                <span id="hud-field-text">ACTIVE</span>
+              </button>
+            </div>
+
+            <div class="telemetry-card">
+              <span class="hud-label">OVERDRIVE</span>
+              <button id="btn-hud-boost" class="btn-hud-action boost-btn" type="button" title="Activate Energy Boost & Cable Stabilizer (E)">
+                <span id="hud-boost-text">BOOST (E)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hud-telemetry-sensors">
+            <div class="sensor-box">
+              <span class="hud-label">GRAVITY</span>
+              <div class="gravity-dial">
+                <span id="hud-gravity-arrow" class="gravity-arrow" aria-hidden="true">↓</span>
+                <span id="hud-gravity-label">DOWN (0°)</span>
+              </div>
+            </div>
+
+            <div class="sensor-box">
+              <span class="hud-label">ACTIONS</span>
+              <div class="action-counter-wrap">
+                <strong id="hud-action-count">0</strong>
+                <span id="hud-action-cycle" class="action-cycle">Next Shift: 5</span>
+              </div>
+            </div>
+
+            <div class="sensor-box">
+              <span class="hud-label">CABLE STABILITY</span>
+              <div class="stability-wrap">
+                <strong id="hud-stability-val">98%</strong>
+                <span id="hud-wind-val" class="wind-sub">Wind: Calm</span>
+              </div>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <!-- ======================== MAIN MENU SCREEN ======================== -->
+      <section id="screen-main-menu" class="screen-overlay active" aria-label="Main Menu">
+        <div class="menu-panel glass-panel">
+          <div class="brand-emblem">
+            <svg viewBox="0 0 80 80" class="quad-logo" aria-hidden="true">
+              <circle cx="40" cy="40" r="34" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" />
+              <circle cx="40" cy="12" r="8" fill="#00f0ff" />
+              <circle cx="68" cy="40" r="8" fill="#a855f7" />
+              <circle cx="40" cy="68" r="8" fill="#00f0ff" />
+              <circle cx="12" cy="40" r="8" fill="#a855f7" />
+              <circle cx="40" cy="40" r="9" fill="#e0f2fe" />
+            </svg>
+            <div class="brand-text">
+              <span class="brand-kicker">ALPINE TRAMWAY PHYSICS PUZZLE</span>
+              <h1>GONDOLA QUADRUPOLE</h1>
+            </div>
+          </div>
+          <p class="menu-tagline">
+            Alternate four-pole magnetic fields on high-altitude cable sheaves to guide drifting ions through winding energy conduits—while gravity shifts 90° clockwise every fifth action.
+          </p>
+
+          <div class="menu-stats-strip">
+            <div class="stat-chip">
+              <span>TOTAL SCORE</span>
+              <strong id="menu-total-score">0</strong>
+            </div>
+            <div class="stat-chip">
+              <span>STARS EARNED</span>
+              <strong id="menu-total-stars">0 / 15 ★</strong>
+            </div>
+            <div class="stat-chip">
+              <span>STATUS</span>
+              <strong id="menu-completion-status">Sector 1 Ready</strong>
+            </div>
+          </div>
+
+          <nav class="menu-actions">
+            <button id="btn-play-game" class="btn-primary btn-lg" type="button">Play Game</button>
+            <button id="btn-level-select" class="btn-secondary" type="button">Level Selection</button>
+            <button id="btn-how-to-play" class="btn-secondary" type="button">How to Play</button>
+            <div class="menu-row-split">
+              <button id="btn-settings" class="btn-ghost" type="button">Settings</button>
+              <button id="btn-credits" class="btn-ghost" type="button">Credits</button>
+            </div>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ======================== LEVEL SELECTION SCREEN ======================== -->
+      <section id="screen-level-select" class="screen-overlay hidden" aria-label="Level Selection">
+        <div class="wide-panel glass-panel">
+          <div class="panel-header">
+            <div>
+              <span class="brand-kicker">TRAMWAY SECTORS</span>
+              <h2>Level Selection</h2>
+            </div>
+            <button id="btn-levels-back" class="btn-ghost" type="button">← Back to Menu</button>
+          </div>
+          <div id="level-cards-grid" class="level-cards-grid">
+            <!-- Dynamically populated by ui.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== HOW TO PLAY SCREEN ======================== -->
+      <section id="screen-how-to-play" class="screen-overlay hidden" aria-label="How to Play">
+        <div class="wide-panel glass-panel scroll-panel">
+          <div class="panel-header">
+            <div>
+              <span class="brand-kicker">OPERATOR MANUAL</span>
+              <h2>How to Play</h2>
+            </div>
+            <button id="btn-howto-back" class="btn-ghost" type="button">← Back to Menu</button>
+          </div>
+
+          <div class="howto-grid">
+            <article class="howto-card">
+              <h3>🎯 Mission Objective</h3>
+              <p>Guide drifting ion streams from mountain tramway emitters through transparent winding tubes into glowing target collectors across 5 escalating alpine sectors.</p>
+            </article>
+
+            <article class="howto-card">
+              <h3>🧲 Cable-Sheave Quadrupole</h3>
+              <p>You pilot a 4-pole magnetic sheave suspended on the aerial tramway cable. Position it near ion streams to bend and stabilize their trajectories inside the conduit.</p>
+            </article>
+
+            <article class="howto-card">
+              <h3>⚡ Magnetic Polarity</h3>
+              <p><strong>+ FOCUS (Cyan):</strong> Converges scattered ions cleanly toward the quadrupole's central axis and damps drift.<br /><strong>− INVERT (Violet):</strong> Applies saddle deflection—pushing ions above/below center outward to split streams or dodge obstacles.</p>
+            </article>
+
+            <article class="howto-card">
+              <h3>🧭 5th-Action Gravity Shift</h3>
+              <p>Starting in Level 2, gravity rotates <strong>90° clockwise</strong> after every <strong>5th valid player action</strong> (or every 3rd in Levels 4–5)—never by timer! Plan each move deliberately.</p>
+            </article>
+
+            <article class="howto-card">
+              <h3>🔋 Energy &amp; Alignment</h3>
+              <p>Active fields consume energy; Boost (<code>E</code>) consumes more while locking cable sway. Keeping ions aligned inside the tube grants resonance energy recovery. Collect floating Cyan/Gold orbs for refills!</p>
+            </article>
+
+            <article class="howto-card">
+              <h3>🌬️ Crosswinds &amp; Cable Sway</h3>
+              <p>High-altitude gusts push ions laterally and rock the tramway cable, shifting your sheave mount. Toggle Field off when ions are aligned to conserve power.</p>
+            </article>
+          </div>
+
+          <div class="controls-reference">
+            <h3>Controls Reference</h3>
+            <div class="controls-list">
+              <div><kbd>WASD</kbd> / <kbd>Arrows</kbd> — Steer Quadrupole Sheave</div>
+              <div><kbd>Mouse Drag / Click</kbd> — Position / Magnetic Pulse</div>
+              <div><kbd>Space</kbd> — Switch Magnetic Polarity (+ / −)</div>
+              <div><kbd>F</kbd> or <kbd>Right-Click</kbd> — Toggle Magnetic Field ON/OFF</div>
+              <div><kbd>E</kbd> — Activate Energy Boost &amp; Cable Stabilizer</div>
+              <div><kbd>P</kbd> / <kbd>Esc</kbd> — Pause / Resume</div>
+              <div><kbd>R</kbd> — Instant Restart Level</div>
+              <div><kbd>M</kbd> — Toggle Audio</div>
+            </div>
+          </div>
+
+          <div class="panel-footer">
+            <button id="btn-howto-play-now" class="btn-primary" type="button">Launch Mission</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== PAUSE SCREEN ======================== -->
+      <section id="screen-pause" class="screen-overlay hidden" aria-label="Game Paused">
+        <div class="modal-panel glass-panel">
+          <span class="brand-kicker">SYSTEM STANDBY</span>
+          <h2>Simulation Paused</h2>
+          <p class="modal-sub">Physics, timers, and action counters are suspended.</p>
+          <div class="modal-actions">
+            <button id="btn-pause-resume" class="btn-primary" type="button">Resume</button>
+            <button id="btn-pause-restart" class="btn-secondary" type="button">Restart Level</button>
+            <button id="btn-pause-settings" class="btn-ghost" type="button">Settings</button>
+            <button id="btn-pause-menu" class="btn-ghost danger-text" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== LEVEL COMPLETE SCREEN ======================== -->
+      <section id="screen-level-complete" class="screen-overlay hidden" aria-label="Level Complete">
+        <div class="modal-panel glass-panel">
+          <span class="brand-kicker highlight-cyan">CONDUIT STABILIZED</span>
+          <h2 id="complete-title">Level Complete!</h2>
+          <div id="complete-stars" class="stars-display" aria-label="Star Rating">★★★</div>
+
+          <div class="results-grid">
+            <div class="result-item"><span>Final Score</span><strong id="complete-score">0</strong></div>
+            <div class="result-item"><span>Ion Alignment</span><strong id="complete-alignment">0%</strong></div>
+            <div class="result-item"><span>Remaining Energy</span><strong id="complete-energy">0%</strong></div>
+            <div class="result-item"><span>Time Taken</span><strong id="complete-time">00:00</strong></div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-complete-next" class="btn-primary" type="button">Next Level →</button>
+            <button id="btn-complete-replay" class="btn-secondary" type="button">Replay Level</button>
+            <button id="btn-complete-menu" class="btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== GAME OVER SCREEN ======================== -->
+      <section id="screen-game-over" class="screen-overlay hidden" aria-label="Game Over">
+        <div class="modal-panel glass-panel danger-border">
+          <span class="brand-kicker danger-text">CONTAINMENT FAILURE</span>
+          <h2>Simulation Failed</h2>
+          <p id="gameover-reason" class="gameover-reason">Energy reserves depleted.</p>
+
+          <div class="results-grid single-row">
+            <div class="result-item"><span>Score Achieved</span><strong id="gameover-score">0</strong></div>
+            <div class="result-item"><span>Targets Met</span><strong id="gameover-targets">0 / 12</strong></div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-gameover-retry" class="btn-primary" type="button">Retry Level</button>
+            <button id="btn-gameover-menu" class="btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== FINAL VICTORY SCREEN ======================== -->
+      <section id="screen-final-victory" class="screen-overlay hidden" aria-label="Final Victory">
+        <div class="modal-panel glass-panel victory-panel">
+          <span class="brand-kicker highlight-cyan">MOUNTAIN CORE STABILIZED</span>
+          <h2>Gondola Core Mastered!</h2>
+          <p class="modal-sub">All five alpine tramway sectors are synchronized and the Central Energy Core hums in equilibrium.</p>
+
+          <div id="victory-stars" class="stars-display">15 / 15 ★</div>
+
+          <div class="results-grid">
+            <div class="result-item"><span>Level 5 Score</span><strong id="victory-level-score">0</strong></div>
+            <div class="result-item"><span>Cumulative Score</span><strong id="victory-total-score">0</strong></div>
+            <div class="result-item"><span>Sectors Cleared</span><strong>5 / 5</strong></div>
+            <div class="result-item"><span>Total Stars</span><strong id="victory-total-stars">0 / 15</strong></div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-victory-replay" class="btn-primary" type="button">Replay Game</button>
+            <button id="btn-victory-menu" class="btn-secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== SETTINGS MODAL ======================== -->
+      <section id="screen-settings" class="screen-overlay hidden" aria-label="Settings">
+        <div class="modal-panel glass-panel">
+          <span class="brand-kicker">SYSTEM PREFERENCES</span>
+          <h2>Settings</h2>
+
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Sound Effects (Web Audio)</span>
+              <input id="setting-sound" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Master Volume</span>
+              <input id="setting-volume" type="range" min="0" max="100" value="65" />
+            </label>
+            <label class="setting-row">
+              <span>Reduced Screen Shake</span>
+              <input id="setting-reduced-motion" type="checkbox" />
+            </label>
+            <div class="setting-row danger-zone">
+              <span>Reset Saved Progress</span>
+              <button id="btn-reset-progress" class="btn-mini danger-btn" type="button">Reset Data</button>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-settings-close" class="btn-primary" type="button">Save &amp; Close</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== CREDITS MODAL ======================== -->
+      <section id="screen-credits" class="screen-overlay hidden" aria-label="Credits">
+        <div class="modal-panel glass-panel">
+          <span class="brand-kicker">PROJECT DOSSIER</span>
+          <h2>Credits</h2>
+          <div class="credits-body">
+            <p><strong>Gondola Quadrupole</strong> — Resource Management &amp; Physics Puzzle</p>
+            <p>Built with Vanilla JavaScript, HTML5 Canvas 2D, CSS3, and Procedural Web Audio API.</p>
+            <p>Original alpine artwork, particle effects, quadrupole simulation, and audio synthesized natively in-browser with zero external dependencies.</p>
+            <p class="credits-license">Licensed under the MIT License.</p>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-credits-close" class="btn-primary" type="button">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Modular Game Scripts (Load Order Preserved for file:// & HTTP Compatibility) -->
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/quadrupole.js"></script>
+  <script defer src="js/particles.js"></script>
+  <script defer src="js/collision.js"></script>
+  <script defer src="js/ions.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/player.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
