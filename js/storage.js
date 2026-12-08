@@ -119,6 +119,14 @@
       return Math.max(...this.data.unlockedLevels);
     }
 
+    /**
+     * Persists level completion, updates best score/stars monotonically,
+     * and unlocks the next sequential level when eligible.
+     * @param {number} levelId - Completed level index (1-5).
+     * @param {number} score - Final computed level score.
+     * @param {number} starsEarned - Star rating earned (1-3).
+     * @returns {boolean} True if recorded; false if invalid or level is locked.
+     */
     recordLevelCompletion(levelId, score, starsEarned) {
       const id = Number(levelId);
       if (id < 1 || id > 5) return false;

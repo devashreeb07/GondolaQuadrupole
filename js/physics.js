@@ -8,6 +8,7 @@
 
   const GQ = (global.GQ = global.GQ || {});
 
+  // Clockwise screen-space sequence (+X right, +Y down): (vx, vy) -> (-vy, vx)
   const GRAVITY_STATES = [
     { name: 'DOWN', degrees: 0, arrow: '↓', vx: 0, vy: 1 },
     { name: 'LEFT', degrees: 90, arrow: '←', vx: -1, vy: 0 },
@@ -68,6 +69,11 @@
       };
     }
 
+    /**
+     * Activates temporary wind and cable sway damping (from Boost or Stabilizer orb).
+     * Extends active stabilization if the requested duration exceeds remaining time.
+     * @param {number} [durationSeconds=4.5]
+     */
     activateStabilizer(durationSeconds = 4.5) {
       this.stabilizerTimer = Math.max(this.stabilizerTimer, durationSeconds);
     }
