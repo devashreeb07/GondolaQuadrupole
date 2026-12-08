@@ -82,6 +82,13 @@
       return typeof this.handlers.isPaused === 'function' ? this.handlers.isPaused() : false;
     }
 
+    _isRestartable() {
+      if (typeof this.handlers.isRestartable === 'function') {
+        return this.handlers.isRestartable();
+      }
+      return this._isPlaying() || this._isPaused();
+    }
+
     _toCanvasCoords(clientX, clientY) {
       if (!this.canvas) return { x: 640, y: 360 };
       const rect = this.canvas.getBoundingClientRect();
@@ -94,8 +101,15 @@
     }
 
     _handleKeyDown(e) {
+      // Never intercept browser/OS modifier combinations such as Ctrl+R or Cmd+R
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
       if (PREVENT_SCROLL_KEYS.has(e.code) && (this._isPlaying() || this._isPaused())) {
         e.preventDefault();
+      }
+
+      if (e.code === 'Escape' && !e.repeat && this.handlers.onEscapePressed && this.handlers.onEscapePressed()) {
+        return;
       }
 
       if (e.code === 'KeyP' || e.code === 'Escape') {
@@ -110,7 +124,7 @@
         return;
       }
 
-      if (e.code === 'KeyR' && !e.repeat && (this._isPlaying() || this._isPaused())) {
+      if (e.code === 'KeyR' && !e.repeat && this._isRestartable()) {
         if (this.handlers.onRestart) this.handlers.onRestart();
         return;
       }

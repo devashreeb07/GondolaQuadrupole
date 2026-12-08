@@ -78,6 +78,8 @@
       this.player = new GQ.PlayerController(this.canvas, {
         isPlaying: () => this.state === STATES.PLAYING,
         isPaused: () => this.state === STATES.PAUSED,
+        isRestartable: () => [STATES.PLAYING, STATES.PAUSED, STATES.GAME_OVER, STATES.LEVEL_COMPLETE].includes(this.state),
+        onEscapePressed: () => this.ui && typeof this.ui.handleEscape === 'function' && this.ui.handleEscape(),
         onTogglePause: () => this.togglePause(),
         onRestart: () => this.restartLevel(),
         onToggleSound: () => this.toggleSound(),
