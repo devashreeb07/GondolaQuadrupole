@@ -605,6 +605,7 @@
         this._renderEmitters(ctx);
         this._renderQuadrupole(ctx);
         this._renderIons(ctx);
+        this._renderWindVane(ctx);
       } else if (this.state === STATES.FINAL_VICTORY) {
         this._renderVictoryCoreShow(ctx);
       }
@@ -1006,6 +1007,24 @@
         ctx.globalAlpha = 1;
       }
 
+      // Stabilizer shield ring (from Boost or Stabilizer Orb)
+      if (this.physics.isStabilized()) {
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.78)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(qx, qy, q.ringRadius + 10, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Visual low-energy warning pulse when capacitor is <= 22%
+      if (this.energy / Math.max(1, this.maxEnergy) <= 0.22 && this.energy > 0) {
+        ctx.strokeStyle = `rgba(249, 115, 22, ${0.4 + 0.4 * Math.sin(this.bgTime * 10)})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(qx, qy, q.ringRadius + 16, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
       // Quadrupole housing ring
       ctx.strokeStyle = q.fieldActive ? primaryColor : '#64748b';
       ctx.lineWidth = 3;
@@ -1060,6 +1079,39 @@
         ctx.fill();
         ctx.restore();
       }
+    }
+
+    _renderWindVane(ctx) {
+      const wind = this.physics.getWindForce();
+      const mag = Math.hypot(wind.x, wind.y);
+      if (mag <= 10) return;
+
+      const cx = 96;
+      const cy = 114;
+      const angle = Math.atan2(wind.y, wind.x);
+      const len = Math.min(20, 8 + mag * 0.16);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = 'rgba(8, 22, 46, 0.72)';
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.rotate(angle);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-len * 0.6, 0);
+      ctx.lineTo(len * 0.75, 0);
+      ctx.lineTo(len * 0.75 - 6, -5);
+      ctx.moveTo(len * 0.75, 0);
+      ctx.lineTo(len * 0.75 - 6, 5);
+      ctx.stroke();
+      ctx.restore();
     }
 
     _renderVictoryCoreShow(ctx) {
