@@ -16,6 +16,8 @@
       this._cache = {};
       this._alertTimer = 0;
       this._prevModalReturnState = 'MAIN_MENU';
+      this._resetArmed = false;
+      this._resetTimer = null;
       this._els = this._queryElements();
     }
 
@@ -141,11 +143,7 @@
 
       bindClick('btn-settings-close', () => this.closeSettings());
       bindClick('btn-credits-close', () => this.closeCredits());
-      bindClick('btn-reset-progress', () => {
-        if (callbacks.onResetProgress) callbacks.onResetProgress();
-        this.refreshMenuStats();
-        this.renderLevelCards();
-      });
+      bindClick('btn-reset-progress', () => this._handleResetProgressClick());
 
       if (this._els.settingSound) {
         this._els.settingSound.addEventListener('change', (e) => {
@@ -197,12 +195,14 @@
 
     openSettings(returnState = 'MAIN_MENU') {
       this._prevModalReturnState = returnState;
+      this._disarmResetButton();
       this.syncSettingsControls();
       Object.values(this._els.screens).forEach((s) => s && s.classList.add('hidden'));
       this._els.screens.SETTINGS.classList.remove('hidden');
     }
 
     closeSettings() {
+      this._disarmResetButton();
       this.showState(this._prevModalReturnState);
     }
 
@@ -213,6 +213,52 @@
 
     closeCredits() {
       this.showState('MAIN_MENU');
+    }
+
+    handleEscape() {
+      const s = this._els.screens;
+      if (s.SETTINGS && !s.SETTINGS.classList.contains('hidden')) {
+        this.closeSettings();
+        return true;
+      }
+      if (s.CREDITS && !s.CREDITS.classList.contains('hidden')) {
+        this.closeCredits();
+        return true;
+      }
+      if ((s.LEVEL_SELECTION && !s.LEVEL_SELECTION.classList.contains('hidden')) ||
+          (s.TUTORIAL && !s.TUTORIAL.classList.contains('hidden'))) {
+        if (this.callbacks.onShowMainMenu) this.callbacks.onShowMainMenu();
+        return true;
+      }
+      return false;
+    }
+
+    _disarmResetButton() {
+      this._resetArmed = false;
+      if (this._resetTimer) {
+        clearTimeout(this._resetTimer);
+        this._resetTimer = null;
+      }
+      const btn = document.getElementById('btn-reset-progress');
+      if (btn) btn.textContent = 'Reset Data';
+    }
+
+    _handleResetProgressClick() {
+      const btn = document.getElementById('btn-reset-progress');
+      if (!this._resetArmed) {
+        this._resetArmed = true;
+        if (btn) btn.textContent = 'Confirm Reset?';
+        this._resetTimer = setTimeout(() => this._disarmResetButton(), 3000);
+        return;
+      }
+      this._disarmResetButton();
+      if (this.callbacks.onResetProgress) this.callbacks.onResetProgress();
+      this.refreshMenuStats();
+      this.renderLevelCards();
+      if (btn) btn.textContent = 'Cleared!';
+      setTimeout(() => {
+        if (btn && !this._resetArmed) btn.textContent = 'Reset Data';
+      }, 1500);
     }
 
     syncSettingsControls() {
