@@ -167,8 +167,13 @@
         if (mag.insideField) {
           ion.vx += mag.ax * dt;
           ion.vy += mag.ay * dt;
-          ion.vx *= Math.pow(mag.damping, dt * 60);
-          ion.vy *= Math.pow(mag.damping, dt * 60);
+          if (mag.damping < 1) {
+            const coreBlend = mag.distanceRatio < 0.25 ? 0.5 : 1.0;
+            const effectiveDamping = 1 - (1 - mag.damping) * coreBlend;
+            const dampFactor = Math.pow(effectiveDamping, dt * 60);
+            ion.vx *= dampFactor;
+            ion.vy *= dampFactor;
+          }
           ion.focused = true;
         } else {
           ion.focused = false;
