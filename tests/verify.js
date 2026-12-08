@@ -326,9 +326,68 @@ function testAllFiveLevelsPlayableSimulation() {
   console.log('✓ All 5 levels (including Level 5 multi-stage) simulation tests passed');
 }
 
+function testInputModifiersStabilizerAndCooldowns() {
+  // 1. PlayerController modifier hotkey guard & quick-retry support
+  let restartCalls = 0;
+  let stateRestartable = true;
+  const ctrl = new GQ.PlayerController(null, {
+    isPlaying: () => false,
+    isPaused: () => false,
+    isRestartable: () => stateRestartable,
+    onRestart: () => { restartCalls++; }
+  });
+
+  let prevented = false;
+  ctrl._handleKeyDown({ code: 'KeyR', ctrlKey: true, repeat: false, preventDefault: () => { prevented = true; } });
+  ctrl._handleKeyDown({ code: 'KeyR', metaKey: true, repeat: false, preventDefault: () => { prevented = true; } });
+  assert.strictEqual(restartCalls, 0, 'Modifier-held Ctrl+R / Cmd+R must not trigger level restart');
+  assert.strictEqual(prevented, false);
+
+  ctrl._handleKeyDown({ code: 'KeyR', ctrlKey: false, metaKey: false, altKey: false, repeat: false, preventDefault: () => {} });
+  assert.strictEqual(restartCalls, 1, 'Plain R must trigger restart when restartable');
+
+  stateRestartable = false;
+  ctrl._handleKeyDown({ code: 'KeyR', ctrlKey: false, metaKey: false, altKey: false, repeat: false, preventDefault: () => {} });
+  assert.strictEqual(restartCalls, 1, 'R must not trigger restart when not restartable');
+
+  // 2. PhysicsEngine stabilizer damping & expiry
+  const physics = new GQ.PhysicsEngine();
+  physics.configure(GQ.getLevelById(3));
+  physics.update(0.5);
+  const rawWindMag = Math.hypot(physics.getWindForce().x, physics.getWindForce().y);
+  physics.activateStabilizer(2.0);
+  assert.strictEqual(physics.isStabilized(), true);
+  physics.update(0.1);
+  const dampedWindMag = Math.hypot(physics.getWindForce().x, physics.getWindForce().y);
+  assert.ok(dampedWindMag < rawWindMag, 'Stabilizer must damp active crosswind');
+  physics.update(2.1);
+  assert.strictEqual(physics.isStabilized(), false, 'Stabilizer must expire after its duration');
+
+  // 3. Quadrupole boost cooldown enforcement
+  const quad = new GQ.QuadrupoleMechanism();
+  quad.reset();
+  assert.strictEqual(quad.activateBoost(2.0, 5.0), true);
+  assert.strictEqual(quad.activateBoost(2.0, 5.0), false, 'Boost must reject re-activation while active or on cooldown');
+  quad.update(2.5, { offsetX: 0, offsetY: 0, angle: 0 });
+  assert.strictEqual(quad.isBoostActive(), false);
+  assert.strictEqual(quad.activateBoost(2.0, 5.0), false, 'Boost must stay locked during remaining cooldown');
+  quad.update(3.0, { offsetX: 0, offsetY: 0, angle: 0 });
+  assert.strictEqual(quad.activateBoost(2.0, 5.0), true, 'Boost must re-enable after cooldown expires');
+
+  // 4. AudioManager volume clamping
+  const audio = new GQ.AudioManager({ soundEnabled: false, volume: 0.5 });
+  audio.setVolume(-2);
+  assert.strictEqual(audio.volume, 0);
+  audio.setVolume(4.5);
+  assert.strictEqual(audio.volume, 1);
+
+  console.log('✓ Input modifier guard, stabilizer damping, boost cooldown, and audio clamping tests passed');
+}
+
 testStorageAndProgression();
 testFifthActionGravityRule();
 testQuadrupoleAndCollisions();
 testFullGameStateMachineAndFailures();
 testAllFiveLevelsPlayableSimulation();
+testInputModifiersStabilizerAndCooldowns();
 console.log('ALL VERIFICATION TESTS PASSED!');
